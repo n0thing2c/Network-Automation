@@ -1,0 +1,32 @@
+# Lab inventory: one entry per router.
+#   host           management IP that the scripts connect to
+
+
+routers:
+  r1:
+    hostname: R1-1823
+    host: 172.20.23.11
+    loopback: 10.118.23.1
+    lan: 10.118.123.0/26
+    links:
+      - 10.18.23.0/29 # l12
+      - 10.18.23.8/29 # l13
+
+  r2:
+    hostname: R2-1823
+    host: 172.20.23.12
+    loopback: 10.118.23.2
+    lan: 10.118.123.64/26
+    links:
+      - 10.18.23.0/29 # l12
+      - 10.18.23.16/29 # l23
+
+  r3:
+    hostname: R3-1823
+    host: 172.20.23.13
+    loopback: 10.118.23.3
+    lan: 10.118.123.128/26
+    links:
+      - 10.18.23.8/29 # l13
+      - 10.18.23.16/29 # l23
+
