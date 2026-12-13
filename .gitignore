@@ -1,0 +1,26 @@
+# Local environment files. Keep templates with placeholder values trackable.
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Python bytecode, virtual environments, and tool caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Router backups and generated submission archives
+/scripts/backups/
+
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,164 @@
+name: da3-1823
+
+services:
+  # ------------------- Router ---------------------------
+
+  r1:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R1-1823
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    command: sh -c "ip route del default; exec /start.sh" # remove default route
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}
+    networks:
+      mgmt:
+        ipv4_address: 172.20.23.11
+      l12:
+        ipv4_address: 10.18.23.1
+      l13:
+        ipv4_address: 10.18.23.9
+      lan1:
+        ipv4_address: 10.118.123.1
+
+  r2:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R2-1823
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    command: sh -c "ip route del default; exec /start.sh"
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}
+    networks:
+      mgmt:
+        ipv4_address: 172.20.23.12
+      l12:
+        ipv4_address: 10.18.23.2
+      l23:
+        ipv4_address: 10.18.23.17
+      lan2:
+        ipv4_address: 10.118.123.65
+
+  r3:
+    build: ./router
+    image: netauto-router:1.0
+    hostname: R3-1823
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    command: sh -c "ip route del default; exec /start.sh"
+    sysctls:
+      net.ipv4.ip_forward: 1
+    environment:
+      NET_PASS: ${NET_PASS:-}
+    networks:
+      mgmt:
+        ipv4_address: 172.20.23.13
+      l13:
+        ipv4_address: 10.18.23.10
+      l23:
+        ipv4_address: 10.18.23.18
+      lan3:
+        ipv4_address: 10.118.123.129
+
+  #---------- netauto -----------------------
+
+  netauto:
+    build: ./netauto
+    image: netauto-host:1.0
+    hostname: netauto
+    environment:
+      NET_PASS: ${NET_PASS:-}
+    volumes:
+      - ./scripts:/lab
+    networks:
+      mgmt:
+        ipv4_address: 172.20.23.10
+
+  # ------------------- host --------------------------
+  h1:
+    image: alpine:3.20
+    cap_add: [NET_ADMIN]
+    command: sh -c "ip route replace default via 10.118.123.1 && exec tail -f /dev/null"
+    networks:
+      lan1:
+        ipv4_address: 10.118.123.10
+
+  h2:
+    image: alpine:3.20
+    cap_add: [NET_ADMIN]
+    command: sh -c "ip route replace default via 10.118.123.65 && exec tail -f /dev/null"
+    networks:
+      lan2:
+        ipv4_address: 10.118.123.74
+
+  # ------ server -------------
+
+  srv3:
+    image: nginx:1.27-alpine
+    cap_add: [NET_ADMIN]
+    command: sh -c "ip route replace default via 10.118.123.129 && exec nginx -g 'daemon off;'"
+    networks:
+      lan3:
+        ipv4_address: 10.118.123.138
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html
+
+# -------- networks ---------------
+
+networks:
+  mgmt:
+    ipam:
+      config:
+        - subnet: 172.20.23.0/24
+          gateway: 172.20.23.254
+
+  l12:
+    ipam:
+      config:
+        - subnet: 10.18.23.0/29
+          gateway: 10.18.23.6
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
+
+  l13:
+    ipam:
+      config:
+        - subnet: 10.18.23.8/29
+          gateway: 10.18.23.14
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
+
+  l23:
+    ipam:
+      config:
+        - subnet: 10.18.23.16/29
+          gateway: 10.18.23.22
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
+
+  lan1:
+    ipam:
+      config:
+        - subnet: 10.118.123.0/26
+          gateway: 10.118.123.62
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
+
+  lan2:
+    ipam:
+      config:
+        - subnet: 10.118.123.64/26
+          gateway: 10.118.123.126
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
+
+  lan3:
+    ipam:
+      config:
+        - subnet: 10.118.123.128/26
+          gateway: 10.118.123.190
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: "nat-unprotected"
